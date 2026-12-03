@@ -49,40 +49,74 @@ public class Main extends Application {
         
         TableView<Course> table=new TableView<>(tableData);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        TableColumn<Course,String> nameCol=new TableColumn<>("Course Name");
-        nameCol.setCellValueFactory(new PropertyValueFactory<>("Course Name"));
+        TableColumn<Course,String> nameCol=new TableColumn<>("courseName");
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("courseName"));
         
-        TableColumn<Course ,String> creditCol=new TableColumn<>("Credit Hour");
-        creditCol.setCellValueFactory(new PropertyValueFactory<>("Credit Hour"));
+        TableColumn<Course ,String> creditCol=new TableColumn<>("creditHour");
+        creditCol.setCellValueFactory(new PropertyValueFactory<>("creditHour"));
         
-        TableColumn<Course, String> gradeCol=new TableColumn<>("Letter Grade");
-        gradeCol.setCellValueFactory(new PropertyValueFactory<>("Letter Grade"));
+        TableColumn<Course, String> gradeCol=new TableColumn<>("letterGrade");
+        gradeCol.setCellValueFactory(new PropertyValueFactory<>("lSetterGrade"));
         
         table.getColumns().addAll(nameCol, creditCol, gradeCol);
         
+        Button removeButton=new Button("Remove selected");
+        statusLabel.setStyle("-fx-text-fill: red");
+        HBox resultRow=new HBox(20,removeButton, totalCreditsLabel,gpaLabel);
+        resultRow.setAlignment(Pos.CENTER_LEFT);
         
+        addButton.setOnAction(e ->{
+            String name=nameField.getText().trim();
+            String creditText=creditField.getText().trim();
+            String grade=gradeBox.getValue();
+            if(name.isEmpty() || creditText.isEmpty() || grade==null){
+                statusLabel.setText("Please fill in  course name, credit, grade. ");
+                        return;
+            }
+            try {
+                int credits=Integer.parseInt(creditText);
+                if(credits <=0){
+                    statusLabel.setText("credit hours must be greater thann0");
+                    return;
+                }
+                Course newCourse=new Course(name, credits, grade);
+                calculator.addCourse(newCourse);
+                tableData.add(newCourse);
+                
+                updateSummary();
+                statusLabel.setText("");
+                nameField.clear();
+                creditField.clear();
+                gradeBox.setValue(null);
+            
+        }
+            catch(NumberFormatException ex){
+                statusLabel.setText("Credits must be valid whole numer");
+            }
+        });
         
+        removeButton.setOnAction(e ->{
+            Course selected=table.getSelectionModel().getSelectedItem();
+            if(selected != null){
+                calculator.removeCourse(selected);
+                tableData.remove(selected);
+                updateSummary();
+            }
+        });
         
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        VBox root = new VBox(15, inputRow, statusLabel );
+   
+        VBox root = new VBox(15, inputRow, statusLabel,table,
+        resultRow );
         root.setPadding(new Insets(15));
 
         Scene scene = new Scene(root, 600, 420);
         primaryStage.setTitle("Semester GPA Calculator");
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+    private void updateSummary() {
+        totalCreditsLabel.setText("Total Credits: " + calculator.getTotalCredits());
+        gpaLabel.setText(String.format("Semester GPA: %.2f", calculator.Clacul()));
     }
    
     public static void main(String[] args) {
